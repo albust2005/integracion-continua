@@ -1,0 +1,8 @@
+# Pasos de CodeShip Pro: se ejecutan en orden en cada push.
+- name: verificar_imagen
+  service: web
+  command: python -c "import app; print('La app carga correctamente')"
+
+- name: prueba_de_humo
+  service: pruebas
+  command: python /ci/smoke_test.py

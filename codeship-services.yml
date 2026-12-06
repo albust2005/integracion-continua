@@ -1,0 +1,34 @@
+# Servicios de CodeShip Pro (formato similar a docker-compose).
+# Las claves son solo para la base de datos temporal del pipeline.
+db:
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_DB: registro_db
+    POSTGRES_USER: registro_user
+    POSTGRES_PASSWORD: clave_solo_ci
+  volumes:
+    - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+
+web:
+  build:
+    context: ./app
+    dockerfile: Dockerfile
+  image: integracion-continua-web
+  cached: true
+  environment:
+    DB_HOST: db
+    DB_NAME: registro_db
+    DB_USER: registro_user
+    DB_PASSWORD: clave_solo_ci
+    FLASK_SECRET_KEY: clave_solo_ci
+  depends_on:
+    - db
+
+pruebas:
+  image: python:3.12-slim
+  environment:
+    APP_URL: http://web:5000
+  volumes:
+    - ./ci:/ci
+  depends_on:
+    - web
